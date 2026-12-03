@@ -433,3 +433,12 @@ setTimeout(() => {
     console.log("réparation des réserves terminée :", n, "joueur(s) remis");
   } catch (e) { console.log("réparation impossible :", e.message); }
 }, 2000);
+
+// Diagnostic temporaire (03/12) : état de la saison et des équipes
+setTimeout(() => {
+  try {
+    const L = store.docs.league || {}, B = store.docs.book || {};
+    console.log("DIAG2 league", JSON.stringify({ id: L.id, season: L.season, start: L.start, played: Object.keys(L.results || {}).length, total: (L.schedule || []).length, cup: L.cup ? { rounds: L.cup.rounds.length, done: Object.keys(L.cup.results || {}).length } : null, mine: L.mine, rosterKeys: L.roster ? Object.keys(L.roster) : null }));
+    console.log("DIAG2 teams", JSON.stringify((B.teams || []).map(t => ({ id: t.id, n: t.name, o: t.owner, f: t.formation, xi: t.xi, bench: t.bench, res: t.res, resv: t.resv, cap: t.captain, nums: t.nums }))), "cur", JSON.stringify(B.cur));
+  } catch (e) { console.log("DIAG2 fail", e.message); }
+}, 3000);
