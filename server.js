@@ -434,11 +434,29 @@ setTimeout(() => {
   } catch (e) { console.log("réparation impossible :", e.message); }
 }, 2000);
 
-// Diagnostic temporaire (03/12) : état de la saison et des équipes
+// Mise en place ponctuelle (03/12) des deux équipes de Julien (Manchester United / Fulham), à l'intersaison
 setTimeout(() => {
   try {
-    const L = store.docs.league || {}, B = store.docs.book || {};
-    console.log("DIAG2 league", JSON.stringify({ id: L.id, season: L.season, start: L.start, played: Object.keys(L.results || {}).length, total: (L.schedule || []).length, cup: L.cup ? { rounds: L.cup.rounds.length, done: Object.keys(L.cup.results || {}).length } : null, mine: L.mine, rosterKeys: L.roster ? Object.keys(L.roster) : null }));
-    console.log("DIAG2 teams", JSON.stringify((B.teams || []).map(t => ({ id: t.id, n: t.name, o: t.owner, f: t.formation, xi: t.xi, bench: t.bench, res: t.res, resv: t.resv, cap: t.captain, nums: t.nums }))), "cur", JSON.stringify(B.cur));
-  } catch (e) { console.log("DIAG2 fail", e.message); }
-}, 3000);
+    if (store.meta.julienTeams1203 || !store.docs.book || !Array.isArray(store.docs.book.teams)) return;
+    const L = store.docs.league; if (L && L.schedule && Object.keys(L.results || {}).length < L.schedule.length) return; // seulement hors saison
+    const T = {
+      t1eifn8o6: { name: "Manchester United", formation: "4-2-3-1",
+        xi: ["Maignan", "Carreras", "Cubarsí", "Upamecano", "Koundé", "Tchouaméni", "Jobe Bellingham", "Doué", "Bellingham", "Yan Diomande", "Mbappé"],
+        bench: ["Chevalier", "Frimpong", "Lukeba", "Cucurella", "Frenkie de Jong", "Tel", "Endrick"],
+        res: ["Leoni", "Lewis-Skelly", "Lennart Karl", "Casemiro", "Marc Bernal"], add: ["Ethan Mbappé"],
+        nums: { Maignan: 1, Carreras: 3, "Cubarsí": 15, Upamecano: 4, "Koundé": 2, "Tchouaméni": 6, "Jobe Bellingham": 8, "Doué": 10, Bellingham: 5, "Yan Diomande": 7, "Mbappé": 9, Chevalier: 16, Frimpong: 30, Lukeba: 23, Cucurella: 24, "Marc Bernal": 22, "Frenkie de Jong": 21, "Ethan Mbappé": 29, Tel: 39, Endrick: 19, Leoni: 26, "Lewis-Skelly": 49, "Lennart Karl": 42, Casemiro: 18 } },
+      tatf1tqbs: { name: "Fulham", formation: "4-3-3",
+        xi: ["Lunin", "Theo Hernández", "Lucas Hernandez", "Konaté", "Carvajal", "Tonali", "Nico Paz", "João Neves", "Nico Williams", "Cristiano Ronaldo", "Güler"],
+        bench: ["Guillaume Restes", "Asencio", "Camavinga", "Marco Asensio", "Chiesa", "Kean", "Le Normand"],
+        res: ["Nacho Fernández", "Mastantuono", "Mario Lemina", "Héctor Bellerín", "Rodrigo Mora"], add: ["Saël Kumbedi"],
+        nums: { Lunin: 1, "Theo Hernández": 3, "Lucas Hernandez": 21, "Konaté": 4, Carvajal: 2, "Nico Paz": 5, Tonali: 8, "João Neves": 10, "Nico Williams": 7, "Cristiano Ronaldo": 9, "Güler": 11, "Guillaume Restes": 16, "Héctor Bellerín": 24, Asencio: 35, Camavinga: 6, "Rodrigo Mora": 17, "Marco Asensio": 20, Chiesa: 14, Kean: 18, "Le Normand": 15, "Nacho Fernández": 12, Mastantuono: 30, "Saël Kumbedi": 23, "Mario Lemina": 99 } },
+    };
+    for (const t of store.docs.book.teams) {
+      const n = T[t.id]; if (!n || t.owner !== "Julien") continue;
+      t.name = n.name; t.formation = n.formation; t.xi = n.xi; t.bench = n.bench; t.res = n.res; t.resv = [...n.res];
+      t.watch = [...new Set([...(t.watch || []), ...n.add])]; t.nums = n.nums; t.ts = Date.now();
+      console.log("équipe mise en place :", t.name);
+    }
+    store.meta.julienTeams1203 = Date.now(); persist();
+  } catch (e) { console.log("mise en place impossible :", e.message); }
+}, 2500);
